@@ -1,36 +1,117 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Workbench — RBAC Admin Platform
+
+A production-quality SaaS admin platform for role-based access control (RBAC), built as a full-stack prototype with Next.js 15.
+
+## Demo Credentials
+
+```
+Email:    admin@workbench.com
+Password: Admin@123
+```
+
+## Tech Stack
+
+- **Next.js 15** (App Router) — full-stack framework
+- **TypeScript** — strict typing everywhere
+- **Tailwind CSS v4** — utility-first styling with custom design tokens
+- **TanStack Query v5** — server-state management
+- **React Hook Form + Zod** — form handling with runtime validation
+- **Lucide React** — icon set
+- **In-memory data store** — TypeScript Maps, no database required
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+# 1. Install dependencies
+npm install
+
+# 2. Start dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# 3. Open browser
+# http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Core RBAC Flows
+1. **Create / edit roles** — build custom roles by picking permissions from a matrix
+2. **Assign / unassign roles** — give users multiple roles via a dialog
+3. **View effective permissions** — see what a user can do after all their roles are combined (Union strategy)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Pages
+| Page | Route | Description |
+|------|-------|-------------|
+| Login | `/login` | Auth with demo credentials |
+| Dashboard | `/dashboard` | Stats, charts, activity timeline |
+| Users | `/users` | User table with search & pagination |
+| User Detail | `/users/:id` | Profile, roles, effective permissions |
+| Roles | `/roles` | Role listing with create/edit/duplicate/delete |
+| Create Role | `/roles/new` | Name, description, permission matrix |
+| Edit Role | `/roles/:id/edit` | Pre-filled role editor |
+| Permissions | `/permissions` | Read-only cross-role permission matrix |
+| Settings | `/settings` | General, Team, Permissions, Audit Logs |
 
-## Learn More
+### UI Features
+- Dark / light mode toggle
+- Sidebar navigation
+- Breadcrumbs
+- Loading skeletons
+- Toast notifications
+- Confirmation dialogs
+- Responsive layout
+- Micro-animations
 
-To learn more about Next.js, take a look at the following resources:
+## Sample Data
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| User | Role(s) |
+|------|---------|
+| Prem Kumar | Owner |
+| Rahul Sharma | Admin |
+| Priya Singh | Member + Viewer |
+| Amit Verma | Contractor |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Permission Resolution
 
-## Deploy on Vercel
+Uses **Union-based RBAC**: if any assigned role grants a permission, the user receives it.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+See [Architecture.md](./Architecture.md) for detailed reasoning and alternatives considered.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## API Routes
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/permissions` | Full permission matrix |
+| GET | `/api/users` | All users |
+| GET | `/api/roles` | All roles |
+| POST | `/api/roles` | Create role |
+| PUT | `/api/roles/:id` | Update role |
+| DELETE | `/api/roles/:id` | Delete role |
+| POST | `/api/users/:id/roles` | Assign role |
+| DELETE | `/api/users/:id/roles/:roleId` | Remove role |
+| GET | `/api/users/:id/effective-permissions` | Effective permissions |
+| GET | `/api/audit-logs` | Audit trail |
+
+## Project Structure
+
+```
+workbench-rbac/
+├── app/                    # Pages & API routes (App Router)
+│   ├── api/                # REST API endpoints
+│   ├── dashboard/          # Dashboard page
+│   ├── login/              # Login page
+│   ├── users/              # User management pages
+│   ├── roles/              # Role management pages
+│   ├── permissions/        # Permission matrix page
+│   └── settings/           # Settings page
+├── components/             # Reusable UI components
+│   ├── layout/             # App shell, sidebar, breadcrumbs
+│   ├── roles/              # Permission matrix
+│   ├── users/              # User dialogs & drawers
+│   └── providers/          # Theme & Query providers
+├── hooks/                  # TanStack Query hooks
+├── lib/                    # Data store, permissions, utilities
+├── types/                  # TypeScript interfaces
+├── Architecture.md         # Stack + RBAC strategy docs
+└── README.md               # This file
+```
